@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8" />
+    <title>Collaborative Drawing + Chat</title>
+    <style>
+      body {
+        margin: 0;
+        display: flex;
+        height: 100vh;
+        font-family: sans-serif;
+        font-weight: bold;
+      }
+      #top-bar {
+        padding: 10px;
+        background-color: #FF9F1C;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #fetchButton, #startGameButton, #optiona, #optionb, #optionc {
+        padding: 8px 15px;
+        background-color: #FFE066;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+        border-radius: 4px;
+      }
+      #fetchButton:hover, #optiona:hover, #optionb:hover, #optionc:hover, #chat-input button:hover {
+        background-color: #E71D36;
+      }
+      #fetchButton:disabled, #optiona:disabled, #optionb:disabled, #optionc:disabled {
+        cursor: default;
+        opacity: 0.6;
+      }
+      #role-display {
+        font-weight: bold;
+        font-size: 1.1em;
+        display: none;
+      }
+      #main-container {
+        flex: 1;
+        display: flex;
+        height: 100%;
+        overflow: hidden;
+      }
+      #chat {
+        width: 25%;
+        border-right: 1px solid #E71D36;
+        display: flex;
+        flex-direction: column;
+      }
+      #messages {
+        flex: 1;
+        padding: 10px;
+        overflow-y: auto;
+        background: #FFF5E1;
+      }
+      #chat-input {
+        display: flex;
+        border-top: 1px solid #E71D36;
+      }
+      #chat-input input {
+        flex: 1;
+        padding: 8px;
+        border: none;
+        font-size: 1em;
+        background: #FFE066;
+      }
+      #chat-input button {
+        padding: 8px;
+        border: none;
+        background-color: #FF9F1C;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      #draw-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      canvas {
+        flex: 1;
+        border: 1px solid #E71D36;
+        background: white;
+      }
+      #controls {
+        padding: 8px;
+        background: #FFF5E1;
+        display: flex;
+        flex-direction: column;
+      }
+      .palette, .tools {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 5px;
+      }
+      .color {
+        width: 30px;
+        height: 30px;
+        margin: 3px;
+        cursor: pointer;
+        border: 2px solid #ddd;
+        box-sizing: border-box;
+      }
+      .selected {
+        border: 2px solid black;
+      }
+      .tool-button {
+        margin: 3px;
+        padding: 5px 10px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .tool-button:disabled {
+        cursor: default;
+        opacity: 0.6;
+      }
+      #leaderboard-section {
+        width: 20%;
+        border-left: 1px solid #E71D36;
+        display: flex;
+        flex-direction: column;
+        background: #FFF5E1;
+      }
+      #leaderboard-section h3 {
+        text-align: center;
+        margin: 10px 0;
+        color: #E71D36;
+      }
+      #leaderboard {
+        flex: 1;
+        padding: 10px;
+        overflow-y: auto;
+      }
+      .lb-entry {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+        padding: 5px;
+        background: #FFE066;
+        border-radius: 4px;
+      }
+      #custom-word-section {
+        padding: 10px;
+        border-top: 1px solid #E71D36;
+        display: flex;
+      }
+      #custom-word-section input {
+        flex: 1; padding: 5px; font-weight: bold;
+      }
+      #custom-word-section button {
+        padding: 5px; background: #FF9F1C; border: none; font-weight: bold; color: white; cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body style="flex-direction: column;">
+    <div id="top-bar">
+      <div id="room-display">Room</div>
+      <div id="round-display">Round 1</div>
+      <button id="fetchButton">Set Roles (Host)</button>
+      <div id="timer"></div>
+      <div id="slectword"></div>
+      <button id="optiona" onclick="selected('a')"></button>
+      <button id="optionb" onclick="selected('b')"></button>
+      <button id="optionc" onclick="selected('c')"></button>
+      <div id="role-display"></div>
+    </div>
+
+    <div id="main-container">
+      <div id="chat">
+        <div id="messages"></div>
+        <div id="chat-input">
+          <input type="text" id="message" placeholder="Type message..." />
+          <button onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+
+      <div id="draw-area">
+        <canvas id="canvas"></canvas>
+        <div id="controls">
+          <div class="palette" id="palette"></div>
+          <div class="tools">
+            <button class="tool-button" onclick="setTool('draw')">Draw</button>
+            <button class="tool-button" onclick="setTool('erase')">Erase</button>
+            <button class="tool-button" onclick="clearCanvas()">Clear</button>
+          </div>
+        </div>
+      </div>
+      
+      <div id="leaderboard-section">
+        <h3>Leaderboard</h3>
+        <div id="leaderboard"></div>
+        <div id="custom-word-section">
+          <input type="text" id="cw-input" placeholder="Add custom word">
+          <button onclick="addCustomWord()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const username = new URLSearchParams(location.search).get('username') || 'Guest';
+      const room = new URLSearchParams(location.search).get('room');
+      
+      if (!room || room === "default") {
+          alert("Invalid or missing room.");
+          window.location.href = "home.html";
+      }
+      
+      document.getElementById('room-display').innerText = "Room: " + room;
+      
+      let role = null;
+      let rolesConfirmed = false;
+      let isRoundActive = false;
+      const fetchButton = document.getElementById('fetchButton');
+      const roleDiv = document.getElementById('role-display');
+      const getopta = document.getElementById('optiona');
+      const getoptb = document.getElementById('optionb');
+      const getoptc = document.getElementById('optionc');
+      const hijv = document.getElementById('slectword');
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      const palette = document.getElementById('palette');
+      const colors = ['black', 'red', 'green', 'blue', 'orange', 'purple', 'gray', 'yellow', 'white'];
+      let currentColor = 'black', tool = 'draw', drawing = false, last = {x: 0, y: 0};
+      let selectorword = "null";
+      let currentStroke = [];
+
+      function resizeCanvas() {
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+      }
+      
+      async function addCustomWord() {
+          const wp = document.getElementById('cw-input').value.trim();
+          if(!wp) return;
+          await fetch('./custom_word', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+              body: new URLSearchParams({room: room, word: wp})
+          });
+          document.getElementById('cw-input').value = '';
+          alert("Custom word successfully added to room pool!");
+      }
+
+      async function selected(a) {
+        if (a == 'a') selectorword = getopta.textContent;
+        else if (a == 'b') selectorword = getoptb.textContent;
+        else if (a == 'c') selectorword = getoptc.textContent;
+        getopta.style.display = 'none';
+        getoptb.style.display = 'none';
+        getoptc.style.display = 'none';
+        hijv.textContent = `${selectorword}`;
+        await sendSelectedWord(); 
+        
+        await fetch('./game', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({room, action: 'start', username})});
+        await fetch('./timer', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({room, action: 'start'})});
+      }
+      
+      async function sendSelectedWord() {
+        if (!selectorword || selectorword === "null") return;
+        await fetch('./game', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: new URLSearchParams({room, action: 'setWord', word: selectorword})
+        });
+      }
+      
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      
+      colors.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'color';
+        el.style.background = c;
+        el.onclick = () => {
+          if (!canDraw()) return;
+          document.querySelectorAll('.color').forEach(x => x.classList.remove('selected'));
+          el.classList.add('selected');
+          currentColor = c;
+        };
+        if (c === 'black') el.classList.add('selected');
+        palette.appendChild(el);
+      });
+
+      function canDraw() {
+        return rolesConfirmed && role === 'drawer' && isRoundActive;
+      }
+
+      function canChat() {
+        return rolesConfirmed && role === 'guessor' && isRoundActive;
+      }
+      
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        let clientX = e.clientX;
+        let clientY = e.clientY;
+        if (e.touches && e.touches.length > 0) {
+          clientX = e.touches[0].clientX;
+          clientY = e.touches[0].clientY;
+        }
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function handleDown(e) {
+        if (!canDraw()) return;
+        if (e.type.startsWith('touch') && e.cancelable) e.preventDefault();
+        drawing = true;
+        last = getPos(e);
+      }
+
+      function handleMove(e) {
+        if (!drawing || !canDraw()) return;
+        if (e.type.startsWith('touch') && e.cancelable) e.preventDefault();
+        const pos = getPos(e);
+        drawLine(last, pos, tool === 'erase' ? 'white' : currentColor);
+        currentStroke.push({ room: room, username: username, tool: tool, color: currentColor, x1: last.x, y1: last.y, x2: pos.x, y2: pos.y });
+        last = pos;
+      }
+      
+      const finishDrawing = (e) => {
+        if (e && e.type && e.type.startsWith('touch') && e.cancelable) e.preventDefault();
+        if (drawing && canDraw() && currentStroke.length > 0) {
+          fetch('./drawing/batch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(currentStroke)
+          });
+          currentStroke = [];
+        }
+        drawing = false;
+      };
+
+      canvas.addEventListener('mousedown', handleDown);
+      canvas.addEventListener('touchstart', handleDown, { passive: false });
+      
+      canvas.addEventListener('mousemove', handleMove);
+      canvas.addEventListener('touchmove', handleMove, { passive: false });
+      
+      canvas.addEventListener('mouseup', finishDrawing);
+      canvas.addEventListener('mouseout', finishDrawing);
+      canvas.addEventListener('touchend', finishDrawing);
+      canvas.addEventListener('touchcancel', finishDrawing);
+
+      function drawLine(start, end, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(end.x, end.y);
+        ctx.stroke();
+      }
+
+      function setTool(t) {
+        if (!canDraw()) return;
+        tool = t;
+        updateControls();
+      }
+
+      function clearCanvas() {
+        if (!canDraw()) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        fetch('drawing', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: new URLSearchParams({room, clear: '1'})
+        });
+      }
+      
+      let opa = "null";
+      let opb = "null";
+      let opc = "null";
+      
+      async function registerUser() {
+        const res = await fetch('./player', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: new URLSearchParams({room, action: 'register', username})
+        });
+        if (!res.ok) {
+           alert("Room does not exist or is full.");
+           window.location.href = "home.html";
+        }
+      }
+
+      function updateControls() {
+        const btns = document.querySelectorAll('.tool-button');
+        btns.forEach(b => b.disabled = !canDraw());
+        document.querySelectorAll('.color').forEach(c => {
+          c.style.pointerEvents = canDraw() ? 'auto' : 'none';
+          c.style.opacity = canDraw() ? '1' : '0.5';
+        });
+      }
+
+      function updateDrawingAccess() {
+        const ctrls = document.getElementById('controls');
+        if (canDraw()) {
+          ctrls.style.display = 'flex';
+          canvas.style.pointerEvents = 'auto';
+        } else {
+          ctrls.style.display = 'none';
+          canvas.style.pointerEvents = 'none';
+        }
+        updateControls();
+      }
+
+      function updateChatAccess() {
+        const ci = document.getElementById('chat-input');
+        const inp = ci.querySelector('input');
+        const btn = ci.querySelector('button');
+        if (role === 'guessor') {
+          inp.disabled = false;
+          btn.disabled = false;
+          inp.placeholder = 'Type message...';
+        } else {
+          inp.disabled = true;
+          btn.disabled = true;
+          inp.placeholder = 'Chat available only for guessers';
+        }
+      }
+
+      function sendMessage() {
+        if (!canChat() && role !== 'guessor') return;
+        const text = document.getElementById('message').value.trim();
+        if (!text) return;
+        fetch('game', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: new URLSearchParams({room, action: 'guess', username, message: text})
+          })
+          .then(r => r.json())
+          .then(d => {
+            if (d.status === 'correct') {
+              fetch('chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: new URLSearchParams({room, username, message: `${username} has guessed the word!`})
+              });
+            } else {
+              fetch('chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: new URLSearchParams({room, username, message: text})
+              });
+            }
+          });
+        document.getElementById('message').value = '';
+      }
+      
+      async function pollUpdates() {
+        fetch(`chat?room=${room}`).then(r => r.json()).then(msgs => {
+          document.getElementById('messages').innerHTML = msgs.map(m => `<div><b>${m.username}</b>: ${m.message}</div>`).join('');
+          document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+        });
+        
+        fetch(`drawing?room=${room}`).then(r => r.json()).then(draws => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          draws.forEach(d => drawLine({x: d.x1, y: d.y1}, {x: d.x2, y: d.y2}, d.tool === 'erase' ? 'white' : d.color));
+          // Overlay local unsubmitted stroke to prevent flickering/vanishing lines
+          if (drawing && currentStroke && currentStroke.length > 0) {
+            currentStroke.forEach(d => drawLine({x: d.x1, y: d.y1}, {x: d.x2, y: d.y2}, d.tool === 'erase' ? 'white' : d.color));
+          }
+        });
+      }
+      
+      fetchButton.addEventListener('click', async () => {
+        fetchButton.disabled = true;
+        const res = await fetch('./game', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: new URLSearchParams({room, action: 'assignRoles', username})
+        });
+        
+        if (!res.ok) {
+          const errData = await res.json();
+          alert(errData.error || "Failed to start");
+          fetchButton.disabled = false;
+        }
+      });
+      
+      window.onload = async () => {
+        await registerUser();
+        roleDiv.style.display = 'none';
+        getopta.style.display = 'none';
+        getoptb.style.display = 'none';
+        getoptc.style.display = 'none';
+        
+        window.addEventListener('beforeunload', () => {
+          navigator.sendBeacon('./player', new URLSearchParams({ room, action: 'leave', username }));
+        });
+        
+        let localRound = 0;
+        
+        // Game State Poller
+        setInterval(async () => {
+          try {
+            const res = await fetch(`./game?room=${room}&rolesAssigned=true&username=${encodeURIComponent(username)}`);
+            if (!res.ok) return; // Wait or gracefully fail
+            const data = await res.json();
+            isRoundActive = data.roundActive; 
+            
+            document.getElementById('round-display').innerText = `Round ${data.currentRound} of ${data.maxRounds}`;
+            
+            if (data.gameOver) {
+              document.getElementById('timer').innerText = "Game Over!";
+              document.getElementById('timer').style.color = "red";
+              fetchButton.style.display = 'none';
+              ctx.clearRect(0, 0, canvas.width, canvas.height); // visual clear
+              return;
+            }
+            
+            // Critical transition: robustly catch a new round starting
+            if (data.currentRound > localRound) {
+               localRound = data.currentRound;
+               ctx.clearRect(0, 0, canvas.width, canvas.height);
+               rolesConfirmed = false;
+               role = null;
+            }
+            
+            if (username !== data.host) {
+              fetchButton.style.display = 'none';
+            } else if (!data.rolesAssigned && !data.gameOver) {
+              fetchButton.style.display = 'inline-block';
+            }
+            
+            if (data.rolesAssigned) {
+              if (username === data.host) fetchButton.style.display = 'none';
+              
+              if (role !== data.role || !rolesConfirmed) {
+                 role = data.role;
+                 rolesConfirmed = true;
+                 roleDiv.style.display = 'inline-block';
+                 roleDiv.textContent = `Your role is: ${role}`;
+                 
+                 if (role === 'drawer') {
+                     getopta.style.display = 'inline-block';
+                     const wres = await fetch(`./words?room=${room}`);
+                     let wdata = await wres.text();
+                     wdata = wdata.replace(/"/g, '');
+                     const parts = wdata.split(",");
+                     opa = parts[0]; opb = parts[1]; opc = parts[2];
+                     getopta.textContent = opa; getoptb.textContent = opb; getoptc.textContent = opc;
+                     getoptb.style.display = 'inline-block';
+                     getoptc.style.display = 'inline-block';
+                 }
+              }
+              
+              // Evaluate visibility every tick! (Because isRoundActive updates independently of role changes)
+              updateDrawingAccess();
+              updateChatAccess();
+            }
+            
+            if (data.roundOver && rolesConfirmed) { 
+              if (role === 'drawer') {
+                await fetch('./player', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({room, action: 'confirmRoles', username})});
+              }
+              clearCanvas();
+              rolesConfirmed = false;
+              role = null;
+              isRoundActive = false;
+              updateDrawingAccess();
+              
+              roleDiv.style.display = 'none';
+              if (username === data.host) {
+                 fetchButton.style.display = 'inline-block';
+                 fetchButton.disabled = false;
+              }
+              updateChatAccess();
+              hijv.textContent = "";
+            }
+          } catch(e){}
+        }, 2000);
+        
+        // Timer Poller
+        setInterval(async () => {
+          try {
+            const res = await fetch(`./timer?room=${room}`);
+            const data = await res.json();
+            const timerDiv = document.getElementById('timer');
+            
+            if (data.gameOver) {
+               timerDiv.textContent = "GAME OVER!";
+               return;
+            }
+            
+            if (data.running && data.time > 0) {
+              timerDiv.textContent = "Time Left: " + data.time + "s";
+            } else if (data.roundOver) {
+              timerDiv.textContent = "Time Over!";
+              if (role === 'drawer') {
+                await fetch('./game', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({room, action: 'endRound'})});
+              }
+            } else {
+              timerDiv.textContent = "";
+            }
+            
+            fetch(`./leaderboard?room=${room}`).then(r => r.json()).then(board => {
+              document.getElementById('leaderboard').innerHTML = board.map(b => `<div class="lb-entry"><span>${b.username}</span><span>${b.score} pt</span></div>`).join('');
+            });
+            
+          } catch (err) { }
+        }, 1000);
+        
+        setInterval(pollUpdates, 1000);
+      };
+    </script>
+  </body>
+</html>

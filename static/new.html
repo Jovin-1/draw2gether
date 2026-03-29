@@ -1,0 +1,150 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+
+<body>
+<h1>This is signup</h1>
+<form >
+<input type="text" name="value1">
+<input type="text" name="value2">
+<input type="submit">
+
+</form>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Montserrat:wght@500&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            background-color: #FFF5E1;
+            margin: 0;
+            font-family: Chewy;
+        }
+        ul {
+            background-color: #FF9F1C;
+            margin: 0;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: nowrap;
+            color: white;
+        }
+        li {
+            list-style: none;
+            font-size: 20px;
+			
+            text-align: center;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+        }
+		.nav-left{
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        form {
+            background-color: #FFE066;
+            margin: 35px auto;
+            width: 90%;
+            max-width: 400px;
+            padding: 15px;
+            border-radius:60px;
+            box-shadow:10px 10px #FF9F1C;
+        }
+        h1 {
+            font-size: 50px;
+            color: #E71D36;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        h2 {
+            font-size: 30px;
+            color: #B22222;
+            margin: 10px 5vh 5px;
+        }
+        input[type="textbox"], input[type="password"] {
+            font-size: 24px;
+            font-family: Chewy;
+            color: black;
+            background-color: #FFF5E1;
+            margin: 5px 5vh 20px;
+            padding: 10px;
+            border: 3px solid #FF9F1C;
+            width: calc(100% - 10vh - 20px);
+            box-sizing: border-box;
+        }
+        input[type="submit"] {
+            display: block;
+            margin: 20px auto;
+            background-color: #FF9F1C;
+            border: none;
+            font-size: 24px;
+            font-family: Chewy;
+            color: #FFF0C4;
+            padding: 10px 20px;
+        }
+        input[type="submit"]:hover{
+         background-color: #E71D36;
+        }
+		a {
+			color: inherit;         
+			text-decoration: none;  
+		}
+		#error{
+		color:red;
+		text-size:10px;
+		text-align: center;
+		}
+        /* Mobile adjustments */
+        @media (max-width: 1000px) {
+            .nav-left { gap:10px; }
+			.nav-right{ gap:20px; }
+			h1 { font-size: 28px; }
+            h2, input { font-size: 20px; }
+            input[type="submit"] { font-size: 20px; padding: 8px 16px; }
+        }
+    </style>
+</head>
+<script>
+window.onload= function(){
+	const urlParams = new URLSearchParams(window.location.search);
+	const param1 = urlParams.get('msg');
+	if(param1 && param1 != "null"){
+		document.getElementById('error').innerText = "error" +param1;
+	}
+};
+</script>
+<body>
+    <ul>
+        <div class="nav-left">
+            <li style="font-size:24px;">Drawn Out</li>
+        </div>
+        <div class="nav-right">
+            <li><a href="home.html">Home</a></li>
+            <li><a href="newer.html">Log In</a></li>
+        </div>
+    </ul>
+    <form action="NewServlet" method="post">
+        <h1>Sign Up</h1>
+        <h2>Username</h2>
+        <input type="textbox" name="value1">
+        <h2>Password</h2>
+        <input type="password" name="value2">
+        <input type="submit" value="Submit">
+        <p id="error"></p>
+    </form>
+</body>
+</html>

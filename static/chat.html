@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Servlet Chat with Clear</title>
+  <style>
+    #messages { border: 1px solid #ccc; height: 300px; overflow-y: scroll; padding: 10px; margin-bottom: 10px;}
+    #input { width: 70%; }
+    button { width: 14%; margin-left: 5px; }
+  </style>
+</head>
+<body>
+
+<div id="usernameForm">
+  <label>Enter your name:</label>
+  <input type="text" id="usernameInput" />
+  <button onclick="setUsername()">Set Name</button>
+</div>
+
+<div id="chatUI" style="display:block;">
+  <div id="messages"></div>
+  <input type="text" id="input" placeholder="Type message..." />
+  <button onclick="sendMessage()">Send</button>
+  <button onclick="clearChat()">Clear Chat</button>
+</div>
+
+<script>
+let username = null;
+
+function setUsername() {
+  const input = document.getElementById('usernameInput');
+  if (!input.value.trim()) return alert('Please enter a name');
+
+  username = input.value.trim();
+  localStorage.setItem('username', username);
+
+  document.getElementById('usernameForm').style.display = 'none';
+  document.getElementById('chatUI').style.display = 'block';
+
+  fetchMessages();
+  setInterval(fetchMessages, 2000);
+}
+
+function sendMessage() {
+  if (!username) username = localStorage.getItem('username') || 'Anonymous';
+
+  const msgInput = document.getElementById('input');
+  const msg = msgInput.value.trim();
+  if (!msg) return;
+
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', 'chat');
+  xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  xhr.send('username=' + encodeURIComponent(username) + '&message=' + encodeURIComponent(msg));
+
+  msgInput.value = '';
+}
+
+function fetchMessages() {
+  const xhr = new XMLHttpRequest();
+  xhr.open('GET', 'chat');
+  xhr.onload = () => {
+    if (xhr.status === 200) {
+      const msgs = JSON.parse(xhr.responseText);
+      const messagesDiv = document.getElementById('messages');
+      messagesDiv.innerHTML = '';
+      msgs.forEach(m => {
+        const div = document.createElement('div');
+        div.textContent = m;
+        messagesDiv.appendChild(div);
+      });
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+  };
+  xhr.send();
+}
+
+function clearChat() {
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', 'chat');
+  xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  xhr.onload = () => {
+    if (xhr.status === 200) {
+      fetchMessages(); // refresh chat after clearing
+    }
+  };
+  xhr.send('action=clear');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin - Start Game</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    label, input, button { display: block; margin: 10px 0; }
+    input { padding: 8px; width: 300px; }
+    button { padding: 10px 20px; background-color: #2196F3; color: white; border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Start Drawing Game</h1>
+
+  <form id="startGameForm">
+    <label for="drawer">Drawer username:</label>
+    <input type="text" id="drawer" name="drawer" placeholder="Enter drawer name" required />
+
+    <label for="word">Word to guess:</label>
+    <input type="text" id="word" name="word" placeholder="Enter word" required />
+
+    <button type="submit">Start Game</button>
+  </form>
+
+  <script>
+    const form = document.getElementById('startGameForm');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const drawer = document.getElementById('drawer').value.trim();
+      const word = document.getElementById('word').value.trim();
+
+      if (!drawer || !word) {
+        alert('Please enter both drawer and word.');
+        return;
+      }
+
+      try {
+        const response = await fetch('/javapro/gamestate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ drawer, word })
+        });
+
+        if (response.ok) {
+          alert('Game started successfully!');
+          // Optionally clear form or update UI
+          form.reset();
+        } else {
+          alert('Failed to start the game.');
+        }
+      } catch (error) {
+        alert('Error starting game: ' + error);
+      }
+    });
+  </script>
+</body>
+</html>

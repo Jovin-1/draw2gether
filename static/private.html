@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Private Room Setup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Montserrat:wght@500&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            background-color: #FFF5E1;
+            margin: 0;
+            font-family: Chewy;
+        }
+        .navi {
+            background-color: #FF9F1C;
+            margin: 0;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+        li {
+            list-style: none;
+            font-size: 24px;
+        }
+        .myd {
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #FFE066;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            border-radius: 60px;
+            box-shadow: 10px 10px #FF9F1C;
+        }
+        .myd h1 {
+            font-size: 32px;
+            color: #E71D36;
+        }
+        .myd h3 {
+            color: #FF9F1C;
+            margin-top: 20px;
+        }
+        .submit {
+            display: inline-block;
+            text-decoration: none;
+            background-color: #FF9F1C;
+            font-size: 20px;
+            font-family: Chewy;
+            padding: 10px 20px;
+            margin: 10px auto;
+            text-align: center;
+            cursor: pointer;
+            border-radius:10px;
+            border: none;
+            color: #FFF0C4;
+        }
+        .submit:hover {
+            background-color: #E71D36;
+        }
+        input, select {
+            padding: 10px;
+            font-size: 18px;
+            border-radius: 5px;
+            border: 2px solid #FF9F1C;
+            margin: 5px;
+            font-family: Chewy;
+        }
+    </style>
+    <script>
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const param1 = urlParams.get('username');
+        if(param1 && param1 !== "null") {
+            window.myUsername = param1;
+        } else {
+            window.location.href = "home.html"; // Secure redirect if they didn't log in
+        }
+    };
+
+    function goHome() {
+        window.location.href = "home.html?username=" + encodeURIComponent(window.myUsername);
+    }
+
+    async function joinPrivate() {
+        const code = document.getElementById('joinCode').value.trim();
+        if (!code) return alert("Enter code");
+        fetch('./join_room', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: new URLSearchParams({room: code})
+        }).then(r => r.json()).then(data => {
+            if (data.error) alert(data.error);
+            else window.location.href = "play.html?username=" + encodeURIComponent(window.myUsername) + "&room=" + data.room;
+        });
+    }
+
+    async function createRoom() {
+        const rounds = document.getElementById('rounds').value;
+        const dur = document.getElementById('duration').value;
+        fetch('./create_room', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: new URLSearchParams({host: window.myUsername, max_rounds: rounds, duration: dur, is_private: "true"})
+        }).then(r => r.json()).then(data => {
+            window.location.href = "play.html?username=" + encodeURIComponent(window.myUsername) + "&room=" + data.room;
+        });
+    }
+    </script>
+</head>
+<body>
+    <div class="navi">
+        <li>Drawn Out - Private Hub</li>
+        <button class="submit" style="margin:0; font-size: 16px; padding: 5px 10px;" onclick="goHome()">Back to Home</button>
+    </div>
+
+    <div class="myd">
+        <h1>Private Lobbies</h1>
+        <div style="border-top: 2px dashed #E71D36; padding-top: 20px; margin-top: 10px;">
+            <h3>Join Game</h3>
+            <p>Have an invite code from a friend?</p>
+            <input type="text" id="joinCode" placeholder="Enter 4-Letter Code" maxlength="4" style="text-transform:uppercase;">
+            <br>
+            <button class="submit" onclick="joinPrivate()">Join Room</button>
+        </div>
+        
+        <div style="border-top: 2px dashed #E71D36; padding-top: 20px; margin-top: 20px;">
+            <h3>Host Game</h3>
+            <p>Setup a brand new room for your party</p>
+            <label>Number of Rounds: </label>
+            <select id="rounds">
+                <option value="1">1 Round</option>
+                <option value="3" selected>3 Rounds</option>
+                <option value="5">5 Rounds</option>
+                <option value="10">10 Rounds</option>
+            </select>
+            <br>
+            <label>Draw Time: </label>
+            <select id="duration">
+                <option value="30">30 Seconds</option>
+                <option value="60" selected>60 Seconds</option>
+                <option value="90">90 Seconds</option>
+                <option value="120">120 Seconds</option>
+            </select>
+            <br>
+            <button class="submit" onclick="createRoom()">Create Host Room</button>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+
+<body>
+<h1>this is home</h1>
+
+<a href="new.html">go to sign up</a>
+<br>
+<a href="newer.html">go to log in</a>
+<a >lets play</a>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Montserrat:wght@500&display=swap"
+        rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            background-color: #FFF5E1;
+            margin: 0;
+            font-family: Chewy;
+
+        }
+
+        /* Navigation Bar */
+        .navi {
+            background-color: #FF9F1C;
+            margin: 0;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: nowrap;
+            color: white;
+        }
+
+        .nav-left,
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-right {
+            gap: 40px;
+        }
+
+        li {
+            list-style: none;
+            font-size: 20px;
+
+            text-align: center;
+        }
+
+        /* Content Section */
+        .myd {
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #FFE066;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            border-radius: 60px;
+            box-shadow: 10px 10px #FF9F1C;
+        }
+
+        .myd h1 {
+            font-size: 32px;
+            color: #E71D36;
+            margin-bottom: 10px;
+        }
+
+        .myd h2 {
+            font-size: 22px;
+            color: #B22222;
+            margin: 10px 0;
+        }
+
+        .myd h3 {
+            color: #FF9F1C;
+            margin-bottom: 10px;
+        }
+
+        .myd ul,
+        .myd ol {
+            text-align: left;
+            padding-left: 20px;
+            color: #FF9F1C;
+        }
+
+        /* Play Button */
+        .submit {
+            display: inline-block;
+            text-decoration: none;
+            background-color: #FF9F1C;
+            font-size: 20px;
+            font-family: Chewy;
+            padding: 10px 20px;
+            margin: 20px auto;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 10px;
+            color: #FFF0C4;
+        }
+
+        .submit:hover {
+            background-color: #E71D36;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        #displayusername {
+            font-size: 30px;
+            margin-right: 80px;
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 600px) {
+            .nav-left {
+                gap: 10px;
+            }
+
+            .nav-right {
+                gap: 20px;
+            }
+
+            .myd h1 {
+                font-size: 26px;
+            }
+
+            .myd h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+    <!-- input, select {
+            padding: 10px;
+            font-size: 18px;
+            border-radius: 5px;
+            border: 2px solid #FF9F1C;
+            margin: 5px;
+            font-family: Chewy;
+        } -->
+    </style>
+    <script>
+        window.onload = function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const param1 = urlParams.get('username');
+            if (param1 && param1 !== "null") {
+                document.getElementById('displayusername').innerText = param1;
+                document.getElementById('navv').style.display = 'none';
+                document.getElementById('play-btn-area').style.display = 'none';
+                document.getElementById('room-controls').style.display = 'block';
+                window.myUsername = param1;
+            }
+        };
+
+        async function joinRandom() {
+            fetch('./join_random', { method: 'POST' })
+                .then(r => r.json()).then(data => {
+                    window.location.href = "play.html?username=" + encodeURIComponent(window.myUsername) + "&room=" + data.room;
+                });
+        }
+
+        function gotoPrivate() {
+            window.location.href = "private.html?username=" + encodeURIComponent(window.myUsername);
+        }
+    </script>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <ul class="navi">
+        <div class="nav-left">
+
+            <li style="font-size:24px;">Drawn Out</li>
+        </div>
+        <div id="displayusername"></div>
+        <div class="nav-right" id="navv">
+            <li><a href="newer.html">Log In</a></li>
+            <li><a href="new.html">Sign Up</a></li>
+        </div>
+    </ul>
+
+    <!-- Content -->
+    <div class="myd">
+        <h1>How to Play Drawn Out</h1>
+        <h3>Drawn Out is a fun online drawing and guessing game. Here’s how it works:</h>
+            <ol>
+                <li>
+                    <h2>Join a Game</h2>
+                </li>
+                <ul>
+                    <li>Visit the Drawn Out website.</li>
+                    <li>Join a public room with friends.</li>
+                    <li>Login and start playing.</li>
+                </ul>
+
+                <li>
+                    <h2>Game Rounds</h2>
+                </li>
+                <ul>
+                    <li>Each round, one player becomes the artist.</li>
+                    <li>The artist receives a random word and must draw it.</li>
+                    <li>Other players guess what the drawing represents in real time.</li>
+                </ul>
+
+                <li>
+                    <h2>Drawing Rules</h2>
+                </li>
+                <ul>
+                    <li>Draw quickly and clearly without using letters or numbers.</li>
+                    <li>Use colors and creativity to make your drawing easy to guess.</li>
+                </ul>
+
+                <li>
+                    <h2>Guessing & Scoring</h2>
+                </li>
+                <ul>
+                    <li>Type guesses in the chat box.</li>
+                    <li>The faster you guess correctly, the more points you earn.</li>
+                    <li>The artist earns points based on how many players guess correctly.</li>
+                </ul>
+
+                <li>
+                    <h2>Winning</h2>
+                </li>
+                <ul>
+                    <li>After all rounds, the player with the highest score wins.</li>
+                </ul>
+
+                <li>
+                    <h2>Tips</h2>
+                </li>
+                <ul>
+                    <li>Keep drawings simple and clear.</li>
+                    <li>Guess fast but accurately.</li>
+                    <li>Have fun and be creative!</li>
+                </ul>
+            </ol>
+
+            <!-- Play Button -->
+            <div id="play-btn-area">
+                <a class="submit" id="dynamicLink" href="newer.html">Log in to Play!</a>
+            </div>
+
+            <!-- Room Controls (Hidden until logged in) -->
+            <div id="room-controls" style="display:none; text-align:center; padding: 20px; margin-top:20px;">
+                <h2>Choose Game Mode</h2>
+                <br>
+                <div style="margin: 10px; border: 2px dashed #FF9F1C; border-radius: 12px; padding: 20px;">
+                    <h3>Random Match</h3>
+                    <p>Jump straight into an active public game!</p>
+                    <button class="submit" onclick="joinRandom()">Quick Play (Random Room)</button>
+                </div>
+
+                <div
+                    style="margin: 10px; border: 2px dashed #E71D36; border-radius: 12px; padding: 20px; margin-top:20px;">
+                    <h3>Private Lobbies</h3>
+                    <p>Host or join your own custom game with friends!</p>
+                    <button class="submit" onclick="gotoPrivate()">Private Room</button>
+                </div>
+            </div>
+    </div>
+</body>
+
+</html>
